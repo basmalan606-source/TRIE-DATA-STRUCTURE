@@ -47,7 +47,17 @@ private:
     // Output: none
     // Purpose: Free all dynamically allocated Trie nodes
     void deleteNodes(TrieNode* node) {
-        // TODO: Implement this function
+        if (node == nullptr) {
+            return;
+        }
+
+        for (int i = 0; i < 26; i++) {
+            if (node->children[i] != nullptr) {
+                deleteNodes(node->children[i]);
+            }
+        }
+
+        delete node;
     }
 
     // Helper function to count words from a specific node
@@ -85,13 +95,14 @@ public:
     // Output: none
     // Purpose: Initialize the Trie with a root node
     Trie() {
-        // TODO: Implement this function
+        root = new TrieNode();
+        wordCount = 0;
     }
 
     // Destructor
     // Purpose: Free all dynamically allocated memory
     ~Trie() {
-        // TODO: Implement this function
+        deleteNodes(root);
     }
 
     // Insert a word into the Trie
@@ -99,7 +110,27 @@ public:
     // Output: none
     // Purpose: Add a word to the Trie by creating nodes for each character
     void insert(string word) {
-        // TODO: Implement this function
+        TrieNode* current = root;
+
+        for (char ch : word) {
+            int index = ch - 'a';
+
+            if (index < 0 || index >= 26) {
+                return;
+            }
+
+            if (current->children[index] == nullptr) {
+                current->children[index] = new TrieNode();
+            }
+
+            current = current->children[index];
+        }
+
+        if (!current->isEndOfWord) {
+            wordCount++;
+        }
+
+        current->isEndOfWord = true;
     }
 
     // Search for a word in the Trie
