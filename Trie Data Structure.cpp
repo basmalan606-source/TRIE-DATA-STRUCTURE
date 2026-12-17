@@ -220,7 +220,7 @@ public:
     vector<string> getAllWords() {
         vector<string> words;
 
-        // TODO: Implement this function
+        findAllWords(root, "", words);
 
         return words;
     }
