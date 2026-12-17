@@ -246,8 +246,7 @@ public:
     // Output: true if empty, false otherwise
     // Purpose: Check if the Trie has no stored words
     bool isEmpty() {
-        // TODO: Implement this function
-        return true; // placeholder
+        return wordCount == 0;
     }
 
     // Remove all words from the Trie
