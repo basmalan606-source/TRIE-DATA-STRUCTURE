@@ -255,7 +255,9 @@ public:
     // Output: none
     // Purpose: Completely clear the Trie
     void clear() {
-        // TODO: Implement this function
+        deleteNodes(root);
+        root = new TrieNode();
+        wordCount = 0;
     }
 
     // Get autocomplete suggestions with a maximum limit
