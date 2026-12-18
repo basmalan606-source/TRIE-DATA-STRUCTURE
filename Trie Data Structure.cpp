@@ -96,8 +96,40 @@ private:
         string word,
         int index
     ) {
-        // TODO: Implement this function
-        return false;
+        if (index == (int)word.length()) {
+            if (!node->isEndOfWord) {
+                return false;
+            }
+            node->isEndOfWord = false;
+            for (int i = 0; i < 26; i++) {
+                if (node->children[i] != nullptr) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        int idx = word[index] - 'a';
+        if (idx < 0 || idx >= 26 || node->children[idx] == nullptr) {
+            return false;
+        }
+
+        bool shouldDeleteChild = removeHelper(node->children[idx], word, index + 1);
+
+        if (shouldDeleteChild) {
+            delete node->children[idx];
+            node->children[idx] = nullptr;
+        }
+
+        if (node->isEndOfWord) {
+            return false;
+        }
+        for (int i = 0; i < 26; i++) {
+            if (node->children[i] != nullptr) {
+                return false;
+            }
+        }
+        return true;
     }
 
 public:
@@ -192,7 +224,20 @@ public:
     // Remove: "apple"
     // "app" should still exist
     void remove(string word) {
-        // TODO: Implement this function
+        TrieNode* current = root;
+        for (size_t i = 0; i < word.length(); i++) {
+            int idx = word[i] - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) {
+                return; // word not in trie
+            }
+            current = current->children[idx];
+        }
+        if (!current->isEndOfWord) {
+            return; // path exists but is not a complete word
+        }
+
+        removeHelper(root, word, 0);
+        wordCount--;
     }
 
     // Count the total number of words in the Trie
