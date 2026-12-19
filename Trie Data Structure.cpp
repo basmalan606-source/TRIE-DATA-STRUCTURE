@@ -76,8 +76,16 @@ private:
     // Output: number of complete words below this node
     // Purpose: Count all words starting from this node
     int countWordsFromNode(TrieNode* node) {
-        // TODO: Implement this function
-        return 0;
+        if (node == nullptr) {
+            return 0;
+        }
+        int count = node->isEndOfWord ? 1 : 0;
+        for (int i = 0; i < 26; i++) {
+            if (node->children[i] != nullptr) {
+                count += countWordsFromNode(node->children[i]);
+            }
+        }
+        return count;
     }
 
     // Helper function to remove a word recursively
@@ -246,7 +254,7 @@ public:
     // Purpose: Return how many unique complete words exist in the Trie
     int countWords() {
         // TODO: Implement this function
-        return 0;
+        return wordCount;
     }
 
     // Count how many words start with a given prefix
@@ -254,8 +262,15 @@ public:
     // Output: number of words
     // Purpose: Count all complete words that begin with the prefix
     int countWordsWithPrefix(string prefix) {
-        // TODO: Implement this function
-        return 0;
+        TrieNode* current = root;
+        for (char ch : prefix) {
+            int index = ch - 'a';
+            if (index < 0 || index >= 26 || current->children[index] == nullptr) {
+                return 0;
+            }
+            current = current->children[index];
+        }
+        return countWordsFromNode(current);
     }
 
     // Get all words stored in the Trie
