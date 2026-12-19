@@ -39,16 +39,11 @@ private:
         string currentWord,
         vector<string>& results
     ) {
-        if (node->isEndOfWord) {
-            results.push_back(currentWord);
-        }
+        if (node == nullptr) return;
+        if (node->isEndOfWord) results.push_back(currentWord);
         for (int i = 0; i < 26; i++) {
             if (node->children[i] != nullptr) {
-                findAllWords(
-                    node->children[i],
-                    currentWord + char('a' + i),
-                    results
-                );
+                findAllWords(node->children[i], currentWord + char('a' + i), results);
             }
         }
     }
@@ -58,16 +53,10 @@ private:
     // Output: none
     // Purpose: Free all dynamically allocated Trie nodes
     void deleteNodes(TrieNode* node) {
-        if (node == nullptr) {
-            return;
-        }
-
+        if (node == nullptr) return;
         for (int i = 0; i < 26; i++) {
-            if (node->children[i] != nullptr) {
-                deleteNodes(node->children[i]);
-            }
+            if (node->children[i] != nullptr) deleteNodes(node->children[i]);
         }
-
         delete node;
     }
 
@@ -76,7 +65,12 @@ private:
     // Output: number of complete words below this node
     // Purpose: Count all words starting from this node
     int countWordsFromNode(TrieNode* node) {
-        // TODO: Implement this function
+        if (node == nullptr) return 0;
+        int count = node->isEndOfWord ? 1 : 0;
+        for (int i = 0; i < 26; i++) {
+            if (node->children[i] != nullptr) count += countWordsFromNode(node->children[i]);
+        }
+        return count;
         return 0;
     }
 
@@ -96,7 +90,27 @@ private:
         string word,
         int index
     ) {
-        // TODO: Implement this function
+        if (node == nullptr) return false;
+        if (index == (int)word.length()) {
+            if (!node->isEndOfWord) return false;
+            node->isEndOfWord = false;
+            for (int i = 0; i < 26; i++) {
+                if (node->children[i] != nullptr) return false;
+            }
+            return true;
+        }
+        int idx = word[index] - 'a';
+        if (idx < 0 || idx >= 26 || node->children[idx] == nullptr) return false;
+        bool shouldDeleteChild = removeHelper(node->children[idx], word, index + 1);
+        if (shouldDeleteChild) {
+            delete node->children[idx];
+            node->children[idx] = nullptr;
+        }
+        if (node->isEndOfWord) return false;
+        for (int i = 0; i < 26; i++) {
+            if (node->children[i] != nullptr) return false;
+        }
+        return true;
         return false;
     }
 
@@ -122,25 +136,13 @@ public:
     // Purpose: Add a word to the Trie by creating nodes for each character
     void insert(string word) {
         TrieNode* current = root;
-
         for (char ch : word) {
             int index = ch - 'a';
-
-            if (index < 0 || index >= 26) {
-                return;
-            }
-
-            if (current->children[index] == nullptr) {
-                current->children[index] = new TrieNode();
-            }
-
+            if (index < 0 || index >= 26) return;
+            if (current->children[index] == nullptr) current->children[index] = new TrieNode();
             current = current->children[index];
         }
-
-        if (!current->isEndOfWord) {
-            wordCount++;
-        }
-
+        if (!current->isEndOfWord) wordCount++;
         current->isEndOfWord = true;
     }
 
@@ -149,7 +151,14 @@ public:
     // Output: boolean indicating if the word exists
     // Purpose: Check if the complete word exists in the Trie
     bool search(string word) {
-        // TODO: Implement this function
+        if (root == nullptr) return false;
+        TrieNode* current = root;
+        for (char ch : word) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) return false;
+            current = current->children[idx];
+        }
+        return current->isEndOfWord;
         return false; // placeholder
     }
 
@@ -159,7 +168,14 @@ public:
     // Purpose: Verify if the prefix exists in the Trie
     //          (doesn't need to be a complete word)
     bool startsWith(string prefix) {
-        // TODO: Implement this function
+        if (root == nullptr) return false;
+        TrieNode* current = root;
+        for (char ch : prefix) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) return false;
+            current = current->children[idx];
+        }
+        return true;
         return false; // placeholder
     }
 
@@ -169,16 +185,15 @@ public:
     // Purpose: Find all complete words that begin with the given prefix
     vector<string> autocomplete(string prefix) {
         vector<string> suggestions;
+
         TrieNode* current = root;
         for (char ch : prefix) {
             int index = ch - 'a';
-            if (index < 0 || index >= 26 ||
-                current->children[index] == nullptr) {
-                return suggestions;
-            }
+            if (index < 0 || index >= 26 || current->children[index] == nullptr) return suggestions;
             current = current->children[index];
         }
         findAllWords(current, prefix, suggestions);
+
         return suggestions;
     }
 
@@ -192,7 +207,15 @@ public:
     // Remove: "apple"
     // "app" should still exist
     void remove(string word) {
-        // TODO: Implement this function
+        TrieNode* current = root;
+        for (size_t i = 0; i < word.length(); i++) {
+            int idx = word[i] - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) return;
+            current = current->children[idx];
+        }
+        if (!current->isEndOfWord) return;
+        removeHelper(root, word, 0);
+        wordCount--;
     }
 
     // Count the total number of words in the Trie
@@ -200,7 +223,7 @@ public:
     // Output: number of words
     // Purpose: Return how many unique complete words exist in the Trie
     int countWords() {
-        // TODO: Implement this function
+        return wordCount;
         return 0;
     }
 
@@ -209,7 +232,13 @@ public:
     // Output: number of words
     // Purpose: Count all complete words that begin with the prefix
     int countWordsWithPrefix(string prefix) {
-        // TODO: Implement this function
+        TrieNode* current = root;
+        for (char ch : prefix) {
+            int index = ch - 'a';
+            if (index < 0 || index >= 26 || current->children[index] == nullptr) return 0;
+            current = current->children[index];
+        }
+        return countWordsFromNode(current);
         return 0;
     }
 
@@ -220,7 +249,7 @@ public:
     vector<string> getAllWords() {
         vector<string> words;
 
-        // TODO: Implement this function
+        findAllWords(root, "", words);
 
         return words;
     }
@@ -237,7 +266,16 @@ public:
     // Input: "appreciate"
     // Output: "app"
     string longestPrefixOf(string word) {
-        // TODO: Implement this function
+        if (root == nullptr) return "";
+        TrieNode* current = root;
+        string longestPrefix = "";
+        for (char ch : word) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) break;
+            current = current->children[idx];
+            longestPrefix += ch;
+        }
+        return longestPrefix;
         return "";
     }
 
@@ -246,7 +284,7 @@ public:
     // Output: true if empty, false otherwise
     // Purpose: Check if the Trie has no stored words
     bool isEmpty() {
-        // TODO: Implement this function
+        return wordCount == 0;
         return true; // placeholder
     }
 
@@ -255,7 +293,9 @@ public:
     // Output: none
     // Purpose: Completely clear the Trie
     void clear() {
-        // TODO: Implement this function
+        deleteNodes(root);
+        root = new TrieNode();
+        wordCount = 0;
     }
 
     // Get autocomplete suggestions with a maximum limit
@@ -273,13 +313,11 @@ public:
     // application
     vector<string> autocomplete(string prefix, int limit) {
         vector<string> suggestions;
-        if (limit <= 0) {
-            return suggestions;
-        }
+
+        if (limit <= 0) return suggestions;
         suggestions = autocomplete(prefix);
-        if (suggestions.size() > limit) {
-            suggestions.resize(limit);
-        }
+        if (suggestions.size() > limit) suggestions.resize(limit);
+
         return suggestions;
     }
 };
