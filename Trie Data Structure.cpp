@@ -189,8 +189,18 @@ public:
     // Output: boolean indicating if the word exists
     // Purpose: Check if the complete word exists in the Trie
     bool search(string word) {
-        // TODO: Implement this function
-        return false; // placeholder
+        if (root == nullptr) {
+            return false;
+        }
+        TrieNode* current = root;
+        for (char ch : word) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) {
+                return false;
+            }
+            current = current->children[idx];
+        }
+        return current->isEndOfWord;
     }
 
     // Check if any word starts with the given prefix
@@ -199,8 +209,18 @@ public:
     // Purpose: Verify if the prefix exists in the Trie
     //          (doesn't need to be a complete word)
     bool startsWith(string prefix) {
-        // TODO: Implement this function
-        return false; // placeholder
+        if (root == nullptr) {
+            return false;
+        }
+        TrieNode* current = root;
+        for (char ch : prefix) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) {
+                return false;
+            }
+            current = current->children[idx];
+        }
+        return true;
     }
 
     // Get all words that start with the given prefix
@@ -297,8 +317,24 @@ public:
     // Input: "appreciate"
     // Output: "app"
     string longestPrefixOf(string word) {
-        // TODO: Implement this function
-        return "";
+        if (root == nullptr) {
+            return "";
+        }
+        TrieNode* current = root;
+        string currentPrefix = "";
+        string longestPrefix = "";
+        for (char ch : word) {
+            int idx = ch - 'a';
+            if (idx < 0 || idx >= 26 || current->children[idx] == nullptr) {
+                break;
+            }
+            current = current->children[idx];
+            currentPrefix += ch;
+            if (current->isEndOfWord) {
+                longestPrefix = currentPrefix;
+            }
+        }
+        return longestPrefix;
     }
 
     // Check whether the Trie contains any words
