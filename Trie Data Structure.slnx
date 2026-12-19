@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Trie Data Structure.vcxproj" />
+  <Project Path="Trie Data Structure.vcxproj" Id="81e43f85-4b9c-476d-a6e9-70164c46b5a0" />
 </Solution>
